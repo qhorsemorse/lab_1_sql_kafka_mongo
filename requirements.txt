@@ -1,0 +1,5 @@
+# Python dependencies for the Lab 1 Python re-implementation.
+# Tested with: confluent-kafka 2.16, psycopg2 2.9, pymongo 4.19.
+confluent-kafka>=2.6        # Kafka client (librdkafka bindings)
+psycopg2-binary>=2.9        # PostgreSQL client
+pymongo>=4.0                # MongoDB driver

@@ -1,0 +1,28 @@
+# Build / runtime state produced by the apps
+/producer_state/
+/mongodata/
+__pycache__/
+*.pyc
+*.log
+_vp_out.txt
+
+# Virtual environments
+/.venv/
+.venv/
+venv/
+.venv
+
+# AI handoff & scratch debug scripts (not part of the submission repo)
+HANDOFF.md
+PRENTATION.md
+B_test.py
+C_test.py
+print_table_dbg.py
+
+# Documents / reports
+*.docx
+
+# Editor / OS cruft
+.vscode/
+*.user
+.DS_Store

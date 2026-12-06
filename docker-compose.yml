@@ -1,0 +1,52 @@
+# Distributed pipeline infrastructure for the Python re-implementation of Lab 1.
+#
+# The original C++ skeleton shipped only Kafka (Raft) + MongoDB in docker and
+# ran PostgreSQL locally. To keep this lab turnkey (no host-side toolchain /
+# sudo required), PostgreSQL is also containerised here so the entire system can
+# be started with a single `docker compose up -d`.
+#
+# Architecture:  SQL Database -> Producer -> Kafka Topic -> Consumer -> MongoDB
+services:
+  # --- SQL database layer -----------------------------------------------------
+  postgres:
+    image: postgres:16.6
+    container_name: lab1py-postgres
+    environment:
+      POSTGRES_DB: shopdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      # Docker's port-forwarding makes the host connection arrive from an address
+      # that hits the image's default `scram-sha-256` catch-all. For a local dev
+      # lab we allow password-less host connections (the DSN still sends a password,
+      # which `trust` simply ignores). Do not enable this on a real host.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      # Map container 5432 onto host 5433 to avoid colliding with the host's own
+      # PostgreSQL (which owns 127.0.0.1:5432). The app connects to localhost:5433.
+      - "5433:5432"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d:ro   # schema + seed run once on first start
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # --- Apache Kafka (Raft mode, no ZooKeeper required) ------------------------
+  kafka:
+    image: apache/kafka:4.3.1
+    container_name: lab1py-kafka
+    ports:
+      - "9092:9092"          # plaintext listener the apps connect to
+    environment:
+      KRAFT_BOOTSTRAP_SERVER_ID: 1
+      KRAFT_ENABLED: "true"
+    restart: unless-stopped
+
+  # --- Document store ---------------------------------------------------------
+  mongo:
+    image: mongo:6.0         # pin 6.0 (latest 8.x refuses to start on kernel >= 6.19)
+    container_name: lab1py-mongo
+    ports:
+      - "27017:27017"        # non-standard port kept to match the handout
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
